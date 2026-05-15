@@ -1,0 +1,23 @@
+name: NLSMPCoinPlugin
+main: nl.nlsmp.coin.NLSMPCoinPlugin
+version: 1.0.0
+api-version: '1.20'
+depend: [Vault]
+commands:
+  coinshop:
+    description: Open de NLSMP muntwinkel
+    permission: nlsmpcoin.shop
+    permission-message: §cJe hebt geen toestemming om de muntwinkel te openen.
+  coinshopopen:
+    description: Open de NLSMP muntwinkel voor een speler
+    permission: nlsmpcoin.shop.open
+    permission-message: §cJe hebt geen toestemming voor dit commando.
+  nlsmpcoin:
+    description: Beheer en bekijk NLSMP munten
+permissions:
+  nlsmpcoin.admin:
+    default: op
+  nlsmpcoin.shop:
+    default: false
+  nlsmpcoin.shop.open:
+    default: op
