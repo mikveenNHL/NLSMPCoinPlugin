@@ -22,11 +22,17 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabExecutor {
     private static final String NLSMP_COLORED = "§x§f§f§0§0§0§0N§x§f§f§0§0§0§0L§x§f§f§f§f§f§fS§x§f§f§f§f§f§fM§x§2§2§0§0§f§fP";
@@ -34,12 +40,14 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
     private static final String BUY_TITLE_PREFIX = "Kopen";
     private static final String SELL_TITLE_PREFIX = "Verkopen";
     private static final String CONFIRM_TITLE = "Transactie bevestigen";
-    private static final String SHOP_PERMISSION = "nlsmpcoin.shop";
     private static final int AMOUNT_CONFIRM_SLOT = 38;
     private static final int AMOUNT_CANCEL_SLOT = 42;
     private static final int MAX_STACK_SIZE = 64;
+    private static final int MAX_SALE_TRANSACTIONS = 100;
+    private static final int SALES_PER_PAGE = 20;
 
     private Economy economy;
+    private FileConfiguration config;
     private NamespacedKey coinKey;
     private NamespacedKey transactionKey;
     private double buyPrice;
@@ -49,6 +57,8 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
     private List<String> coinLore;
     private Map<String, String[]> playerTransactions;
     private Map<String, Integer> playerSelectedAmounts;
+    private List<SaleTransaction> coinSales;
+    private static final DateTimeFormatter SALE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
 
     @Override
     public void onEnable() {
@@ -60,6 +70,7 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
         transactionKey = new NamespacedKey(this, "transaction_data");
         playerTransactions = new HashMap<>();
         playerSelectedAmounts = new HashMap<>();
+        coinSales = new ArrayList<>();
 
         if (!setupEconomy()) {
             getLogger().severe("Vault economy niet gevonden. Plugin wordt uitgeschakeld.");
@@ -77,7 +88,7 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
     }
 
     private void loadSettings() {
-        FileConfiguration config = getConfig();
+        config = getConfig();
         buyPrice = config.getDouble("prices.buy", 100.0);
         sellPrice = config.getDouble("prices.sell", 80.0);
 
@@ -114,8 +125,18 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
         String cmd = command.getName().toLowerCase();
 
         if (cmd.equals("coinshopopen")) {
-            if (args.length < 1) {
+            if (args.length == 0) {
+                if (sender instanceof Player player) {
+                    openShop(player);
+                    return true;
+                }
+
                 sender.sendMessage("Gebruik: /coinshopopen <speler>");
+                return true;
+            }
+
+            if (!sender.hasPermission("nlsmpcoin.openother")) {
+                sender.sendMessage("Geen toestemming.");
                 return true;
             }
 
@@ -135,18 +156,13 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
                 return true;
             }
 
-            if (!player.hasPermission(SHOP_PERMISSION)) {
-                player.sendMessage("§cJe hebt geen toestemming om de muntwinkel te openen.");
-                return true;
-            }
-
             openShop(player);
             return true;
         }
 
         if (cmd.equals("nlsmpcoin")) {
             if (args.length == 0) {
-                sender.sendMessage("Gebruik: /nlsmpcoin balance | add <speler> <aantal> | remove <speler> <aantal>");
+                sender.sendMessage("Gebruik: /nlsmpcoin balance | add <speler> <aantal> | remove <speler> <aantal> | soldlist");
                 return true;
             }
 
@@ -157,6 +173,26 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
                 }
 
                 sender.sendMessage("NLSMP Munten: " + getCoins(player));
+                return true;
+            }
+
+            if (args[0].equalsIgnoreCase("soldlist")) {
+                if (!sender.hasPermission("nlsmpcoin.admin")) {
+                    sender.sendMessage("Geen toestemming.");
+                    return true;
+                }
+
+                int page = 1;
+                if (args.length >= 2) {
+                    try {
+                        page = Integer.parseInt(args[1]);
+                    } catch (NumberFormatException ex) {
+                        sender.sendMessage("Gebruik: /nlsmpcoin soldlist [pagina]");
+                        return true;
+                    }
+                }
+
+                sendSoldList(sender, page);
                 return true;
             }
 
@@ -214,7 +250,11 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
         }
 
         if (args.length == 1) {
-            return Arrays.asList("balance", "add", "remove");
+            return Arrays.asList("balance", "add", "remove", "soldlist");
+        }
+
+        if (args.length == 2 && args[0].equalsIgnoreCase("soldlist")) {
+            return null;
         }
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("add") || args[0].equalsIgnoreCase("remove"))) {
@@ -588,8 +628,8 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
             return;
         }
 
-        if (player.getInventory().firstEmpty() == -1 && amount > MAX_STACK_SIZE) {
-            player.sendMessage("Je inventaris is te vol voor zoveel munten.");
+        if (!canFitCoins(player, amount)) {
+            player.sendMessage("Je inventaris heeft niet genoeg ruimte voor " + amount + " munten.");
             openShop(player);
             return;
         }
@@ -632,6 +672,18 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
             return;
         }
 
+        coinSales.add(new SaleTransaction(
+            player.getUniqueId(),
+            player.getName(),
+            amount,
+            totalGain,
+            Instant.now()
+        ));
+
+        if (coinSales.size() > MAX_SALE_TRANSACTIONS) {
+            coinSales.remove(0);
+        }
+
         player.sendMessage("§aJe hebt " + amount + " NLSMP Munten verkocht voor $" + String.format("%.2f", totalGain));
         openShop(player);
     }
@@ -646,6 +698,36 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
 
     private void clearTransactionData(Player player) {
         playerTransactions.remove(player.getUniqueId().toString());
+    }
+
+    private void sendSoldList(CommandSender sender, int page) {
+        if (coinSales.isEmpty()) {
+            sender.sendMessage("Er zijn nog geen munten verkocht.");
+            return;
+        }
+
+        List<SaleTransaction> entries = new ArrayList<>(coinSales);
+        entries.sort(Comparator.comparing(SaleTransaction::timestamp).reversed());
+
+        int totalPages = Math.max(1, (int) Math.ceil(entries.size() / (double) SALES_PER_PAGE));
+        int currentPage = Math.max(1, Math.min(page, totalPages));
+        int fromIndex = (currentPage - 1) * SALES_PER_PAGE;
+        int toIndex = Math.min(fromIndex + SALES_PER_PAGE, entries.size());
+
+        sender.sendMessage("§6Verkochte transacties pagina " + currentPage + "/" + totalPages + " (§e" + entries.size() + "§6 totaal):");
+        for (SaleTransaction entry : entries.subList(fromIndex, toIndex)) {
+            sender.sendMessage("§7- §f" + Objects.requireNonNullElse(entry.playerName(), entry.playerId().toString())
+                + "§7: §e" + entry.amount()
+                + " §7coins, §a$" + String.format("%.2f", entry.totalGain())
+                + " §7op " + SALE_TIME_FORMAT.format(entry.timestamp()));
+        }
+
+        if (totalPages > 1) {
+            sender.sendMessage("§8Gebruik /nlsmpcoin soldlist <pagina> om andere pagina's te zien.");
+        }
+    }
+
+    private record SaleTransaction(UUID playerId, String playerName, int amount, double totalGain, Instant timestamp) {
     }
 
     @EventHandler
@@ -711,6 +793,31 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
             }
         }
         return total;
+    }
+
+    private boolean canFitCoins(Player player, int amount) {
+        int needed = Math.max(0, amount);
+        if (needed == 0) {
+            return true;
+        }
+
+        int capacity = 0;
+        for (ItemStack item : player.getInventory().getStorageContents()) {
+            if (item == null || item.getType() == Material.AIR) {
+                capacity += MAX_STACK_SIZE;
+                continue;
+            }
+
+            if (isCoinItem(item) && item.getAmount() < MAX_STACK_SIZE) {
+                capacity += (MAX_STACK_SIZE - item.getAmount());
+            }
+
+            if (capacity >= needed) {
+                return true;
+            }
+        }
+
+        return capacity >= needed;
     }
 
     private void giveCoins(Player player, int amount) {

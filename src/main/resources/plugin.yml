@@ -6,18 +6,23 @@ depend: [Vault]
 commands:
   coinshop:
     description: Open de NLSMP muntwinkel
-    permission: nlsmpcoin.shop
-    permission-message: §cJe hebt geen toestemming om de muntwinkel te openen.
+    permission: nlsmpcoin.use
+    permission-message: Geen toestemming.
+    hidden: true
   coinshopopen:
     description: Open de NLSMP muntwinkel voor een speler
-    permission: nlsmpcoin.shop.open
-    permission-message: §cJe hebt geen toestemming voor dit commando.
+    permission: nlsmpcoin.openother
+    permission-message: Geen toestemming.
+    hidden: true
   nlsmpcoin:
     description: Beheer en bekijk NLSMP munten
+    permission: nlsmpcoin.admin
+    permission-message: Geen toestemming.
+    hidden: true
 permissions:
-  nlsmpcoin.admin:
+  nlsmpcoin.use:
+    default: true
+  nlsmpcoin.openother:
     default: op
-  nlsmpcoin.shop:
-    default: false
-  nlsmpcoin.shop.open:
+  nlsmpcoin.admin:
     default: op
