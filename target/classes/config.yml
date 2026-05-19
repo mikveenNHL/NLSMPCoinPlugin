@@ -1,6 +1,6 @@
 prices:
-  buy: 100.0
-  sell: 80.0
+  buy: 500.0
+  sell: 475.0
 
 coin-item:
   material: GOLD_NUGGET
