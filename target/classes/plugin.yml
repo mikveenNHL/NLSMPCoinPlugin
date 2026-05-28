@@ -20,6 +20,12 @@ commands:
     permission: nlsmpcoin.admin
     permission-message: Geen toestemming.
     hidden: true
+  nlsmpreload:
+    description: Herlaad NLSMPCoin configs en shops
+    permission: nlsmpcoin.admin
+    permission-message: Geen toestemming.
+    aliases: [coinreload]
+    hidden: true
   villagershop:
     description: Open een villager shop op basis van categorie
     permission: nlsmpcoin.use

@@ -137,6 +137,7 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
         Objects.requireNonNull(getCommand("coinshop"), "coinshop command ontbreekt in plugin.yml").setExecutor(this);
         Objects.requireNonNull(getCommand("coinshopopen"), "coinshopopen command ontbreekt in plugin.yml").setExecutor(this);
         Objects.requireNonNull(getCommand("nlsmpcoin"), "nlsmpcoin command ontbreekt in plugin.yml").setExecutor(this);
+        Objects.requireNonNull(getCommand("nlsmpreload"), "nlsmpreload command ontbreekt in plugin.yml").setExecutor(this);
         PluginCommand villagerShopCommand = Objects.requireNonNull(getCommand(VILLAGER_SHOP_COMMAND), "villagershop command ontbreekt in plugin.yml");
         villagerShopCommand.setExecutor(this);
         villagerShopCommand.setTabCompleter(this);
@@ -221,6 +222,17 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
             }
 
             openShop(player);
+            return true;
+        }
+
+        if (cmd.equals("nlsmpreload")) {
+            if (!sender.hasPermission("nlsmpcoin.admin")) {
+                sender.sendMessage("Geen toestemming.");
+                return true;
+            }
+
+            reloadPluginConfiguration();
+            sender.sendMessage("§aNLSMPCoin config en shopbestanden herladen.");
             return true;
         }
 
