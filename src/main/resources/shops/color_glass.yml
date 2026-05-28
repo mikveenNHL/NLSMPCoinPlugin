@@ -1,0 +1,70 @@
+display-name: "Color Blocks - Stained Glass"
+items:
+  - type: material
+    material: GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: WHITE_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_GRAY_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GRAY_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLACK_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: RED_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: ORANGE_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: YELLOW_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIME_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GREEN_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: CYAN_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_BLUE_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLUE_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PURPLE_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: MAGENTA_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PINK_STAINED_GLASS
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BROWN_STAINED_GLASS
+    amount: 64
+    coin-cost: 2

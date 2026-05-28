@@ -1,0 +1,66 @@
+display-name: "Color Blocks - Concrete Powder"
+items:
+  - type: material
+    material: WHITE_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_GRAY_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GRAY_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLACK_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: RED_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: ORANGE_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: YELLOW_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIME_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GREEN_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: CYAN_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_BLUE_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLUE_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PURPLE_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: MAGENTA_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PINK_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BROWN_CONCRETE_POWDER
+    amount: 64
+    coin-cost: 2

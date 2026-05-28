@@ -1,0 +1,23 @@
+display-name: "Armorer"
+items:
+  - type: custom
+    custom-type: spawn-egg
+    preferred-material: IRON_GOLEM_SPAWN_EGG
+    entity-type: IRON_GOLEM
+    amount: 2
+    coin-cost: 10
+  - type: material
+    material: IRON_BLOCK
+    amount: 16
+    coin-cost: 15
+  - type: material
+    material: GOLDEN_APPLE
+    amount: 16
+    coin-cost: 10
+  - type: custom
+    custom-type: turtle-potion
+    coin-cost: 1
+  - type: material
+    material: LIGHT_GRAY_SHULKER_BOX
+    amount: 1
+    coin-cost: 30

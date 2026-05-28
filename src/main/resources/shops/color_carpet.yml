@@ -1,0 +1,66 @@
+display-name: "Color Blocks - Carpet"
+items:
+  - type: material
+    material: WHITE_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_GRAY_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GRAY_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLACK_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: RED_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: ORANGE_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: YELLOW_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIME_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GREEN_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: CYAN_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_BLUE_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLUE_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PURPLE_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: MAGENTA_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PINK_CARPET
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BROWN_CARPET
+    amount: 64
+    coin-cost: 2

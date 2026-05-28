@@ -10,7 +10,9 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabExecutor;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -24,6 +26,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.Merchant;
 import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.inventory.meta.SpawnEggMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -32,6 +35,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.io.File;
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -51,12 +55,14 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
     private static final String BUY_TITLE_PREFIX = "Kopen";
     private static final String SELL_TITLE_PREFIX = "Verkopen";
     private static final String CONFIRM_TITLE = "Transactie bevestigen";
+    private static final String COLOR_BLOCKS_MENU_TITLE = "§6Color Blocks Categorieen";
     private static final int AMOUNT_CONFIRM_SLOT = 38;
     private static final int AMOUNT_CANCEL_SLOT = 42;
     private static final int MAX_STACK_SIZE = 64;
     private static final int MAX_SALE_TRANSACTIONS = 100;
     private static final int SALES_PER_PAGE = 20;
     private static final String VILLAGER_SHOP_COMMAND = "villagershop";
+    private static final String SHOPS_FOLDER = "shops";
 
     private static final Map<String, String> SHOP_ALIASES = Map.ofEntries(
         Map.entry("gardener", "gardener"),
@@ -85,10 +91,26 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
     private List<SaleTransaction> coinSales;
     private Map<String, VillagerShop> villagerShops;
     private static final DateTimeFormatter SALE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
+    private static final String[] DEFAULT_SHOP_FILES = {
+        "gardener.yml",
+        "librarian.yml",
+        "wood.yml",
+        "armorer.yml",
+        "weaponsmith.yml",
+        "mystery.yml",
+        "exotic.yml",
+        "color_wool.yml",
+        "color_terracotta.yml",
+        "color_concrete.yml",
+        "color_glass.yml",
+        "color_carpet.yml",
+        "color_concrete_powder.yml"
+    };
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        ensureShopConfigFiles();
 
         loadSettings();
 
@@ -310,6 +332,11 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
             String key = SHOP_ALIASES.get(alias);
             if (key == null) {
                 player.sendMessage("§cOnbekende shop. Geldig: gardener, librarian, wood, armorer, weaponsmith, colorblocks, mystery, exotic.");
+                return true;
+            }
+
+            if ("colorblocks".equals(key)) {
+                openColorBlocksCategoryMenu(player);
                 return true;
             }
 
@@ -595,7 +622,7 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
     public void onInventoryClick(InventoryClickEvent event) {
         String title = event.getView().getTitle();
 
-        if (!GUI_TITLE.equals(title) && !title.startsWith(BUY_TITLE_PREFIX) && !title.startsWith(SELL_TITLE_PREFIX) && !CONFIRM_TITLE.equals(title)) {
+        if (!GUI_TITLE.equals(title) && !title.startsWith(BUY_TITLE_PREFIX) && !title.startsWith(SELL_TITLE_PREFIX) && !CONFIRM_TITLE.equals(title) && !COLOR_BLOCKS_MENU_TITLE.equals(title)) {
             return;
         }
 
@@ -607,6 +634,11 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
 
         ItemStack clicked = event.getCurrentItem();
         if (clicked == null || clicked.getType() == Material.AIR) {
+            return;
+        }
+
+        if (COLOR_BLOCKS_MENU_TITLE.equals(title)) {
+            handleColorBlocksMenuClick(player, clicked);
             return;
         }
 
@@ -1070,155 +1102,215 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
 
     private Map<String, VillagerShop> createVillagerShops() {
         Map<String, VillagerShop> shops = new HashMap<>();
-        shops.put("gardener", new VillagerShop("Gardener", createGardenerRecipes()));
-        shops.put("librarian", new VillagerShop("Librarian", createLibrarianRecipes()));
-        shops.put("wood", new VillagerShop("Wood", createWoodRecipes()));
-        shops.put("armorer", new VillagerShop("Armorer", createArmorerRecipes()));
-        shops.put("weaponsmith", new VillagerShop("Weapon Smith", createWeaponSmithRecipes()));
-        shops.put("colorblocks", new VillagerShop("Color Blocks", createColorBlocksRecipes()));
-        shops.put("mystery", new VillagerShop("Mystery Shop", createMysteryRecipes()));
-        shops.put("exotic", new VillagerShop("Exotic Blocks", createExoticRecipes()));
+        addConfiguredShop(shops, "gardener", "Gardener", "gardener.yml");
+        addConfiguredShop(shops, "librarian", "Librarian", "librarian.yml");
+        addConfiguredShop(shops, "wood", "Wood", "wood.yml");
+        addConfiguredShop(shops, "armorer", "Armorer", "armorer.yml");
+        addConfiguredShop(shops, "weaponsmith", "Weapon Smith", "weaponsmith.yml");
+        addConfiguredShop(shops, "mystery", "Mystery Shop", "mystery.yml");
+        addConfiguredShop(shops, "exotic", "Exotic Blocks", "exotic.yml");
+        addConfiguredShop(shops, "color_wool", "Color Blocks - Wool", "color_wool.yml");
+        addConfiguredShop(shops, "color_terracotta", "Color Blocks - Terracotta", "color_terracotta.yml");
+        addConfiguredShop(shops, "color_concrete", "Color Blocks - Concrete", "color_concrete.yml");
+        addConfiguredShop(shops, "color_glass", "Color Blocks - Stained Glass", "color_glass.yml");
+        addConfiguredShop(shops, "color_carpet", "Color Blocks - Carpet", "color_carpet.yml");
+        addConfiguredShop(shops, "color_concrete_powder", "Color Blocks - Concrete Powder", "color_concrete_powder.yml");
         return shops;
     }
 
-    private List<MerchantRecipe> createGardenerRecipes() {
+    private void addConfiguredShop(Map<String, VillagerShop> shops, String key, String defaultDisplayName, String fileName) {
+        File shopFile = new File(new File(getDataFolder(), SHOPS_FOLDER), fileName);
+        FileConfiguration fileConfig = YamlConfiguration.loadConfiguration(shopFile);
+        String displayName = fileConfig.getString("display-name", defaultDisplayName);
+        List<MerchantRecipe> recipes = loadRecipesFromConfig(fileConfig, fileName);
+        shops.put(key, new VillagerShop(displayName, recipes));
+    }
+
+    private List<MerchantRecipe> loadRecipesFromConfig(FileConfiguration fileConfig, String fileName) {
         List<MerchantRecipe> recipes = new ArrayList<>();
-        addRecipe(recipes, "WILDFLOWERS", 64, 1);
-        addRecipe(recipes, "PINK_PETALS", 64, 1);
-        addRecipe(recipes, "CACTUS_FLOWER", 64, 1);
-        addRecipe(recipes, "OPEN_EYEBLOSSOM", 16, 1);
-        addRecipe(recipes, "CLOSED_EYEBLOSSOM", 16, 1);
-        addRecipe(recipes, "GLOW_BERRIES", 64, 1);
-        addRecipe(recipes, createUltiemeHoe(), 100);
-        addRecipe(recipes, "GOLDEN_CARROT", 64, 2);
-        addRecipe(recipes, createCustomSpawnEgg("PANDA_SPAWN_EGG", EntityType.PANDA), 2);
-        addRecipe(recipes, createCustomSpawnEgg("TADPOLE_BUCKET", EntityType.TADPOLE), 3);
-        addRecipe(recipes, "PALE_MOSS_BLOCK", 64, 3);
-        addRecipe(recipes, "SEA_PICKLE", 64, 1);
-        addRecipe(recipes, "GREEN_SHULKER_BOX", 1, 30);
+        List<Map<?, ?>> entries = fileConfig.getMapList("items");
+
+        for (Map<?, ?> entry : entries) {
+            int coinCost = getIntValue(entry.get("coin-cost"), 1);
+            ItemStack result = createShopItemFromConfig(entry);
+            if (result == null) {
+                getLogger().warning("Ongeldige shop item in " + fileName + ": " + entry);
+                continue;
+            }
+
+            addRecipe(recipes, result, coinCost);
+        }
+
         return recipes;
     }
 
-    private List<MerchantRecipe> createLibrarianRecipes() {
-        List<MerchantRecipe> recipes = new ArrayList<>();
-        addRecipe(recipes, createEnchantedBook("Wind Burst I", Enchantment.KNOCKBACK, 1), 60);
-        addRecipe(recipes, createEnchantedBook("Swift Sneak III", Enchantment.SWIFT_SNEAK, 3), 10);
-        addRecipe(recipes, createEnchantedBook("Soul Speed III", Enchantment.SOUL_SPEED, 3), 10);
-        addRecipe(recipes, "EMERALD_BLOCK", 16, 25);
-        addRecipe(recipes, createEnchantedBook("Riptide III", Enchantment.RIPTIDE, 3), 2);
-        addRecipe(recipes, createEnchantedBook("Protection IV", Enchantment.PROTECTION, 4), 2);
-        addRecipe(recipes, createEnchantedBook("Looting III", Enchantment.LOOTING, 3), 2);
-        addRecipe(recipes, createEnchantedBook("Feather Falling IV", Enchantment.FEATHER_FALLING, 4), 2);
-        addRecipe(recipes, "NAME_TAG", 1, 1);
-        addRecipe(recipes, "PAPER", 64, 2);
-        addRecipe(recipes, "WHITE_SHULKER_BOX", 1, 30);
-        return recipes;
+    private void openColorBlocksCategoryMenu(Player player) {
+        Inventory inv = Bukkit.createInventory(null, 27, COLOR_BLOCKS_MENU_TITLE);
+
+        inv.setItem(10, createNamedItem(Material.WHITE_WOOL, 1, "§fWool", Collections.singletonList("§7Open wol blokken")));
+        inv.setItem(11, createNamedItem(Material.TERRACOTTA, 1, "§6Terracotta", Collections.singletonList("§7Open terracotta blokken")));
+        inv.setItem(12, createNamedItem(Material.WHITE_CONCRETE, 1, "§fConcrete", Collections.singletonList("§7Open concrete blokken")));
+        inv.setItem(14, createNamedItem(Material.WHITE_STAINED_GLASS, 1, "§bStained Glass", Collections.singletonList("§7Open stained glass blokken")));
+        inv.setItem(15, createNamedItem(Material.WHITE_CARPET, 1, "§fCarpet", Collections.singletonList("§7Open carpet blokken")));
+        inv.setItem(16, createNamedItem(Material.WHITE_CONCRETE_POWDER, 1, "§7Concrete Powder", Collections.singletonList("§7Open concrete powder blokken")));
+
+        player.openInventory(inv);
     }
 
-    private List<MerchantRecipe> createWoodRecipes() {
-        List<MerchantRecipe> recipes = new ArrayList<>();
-        addRecipe(recipes, "PALE_OAK_SAPLING", 64, 50);
-        addRecipe(recipes, "CHERRY_SAPLING", 64, 20);
-        addRecipe(recipes, "OAK_LOG", 64, 2);
-        addRecipe(recipes, "BIRCH_LOG", 64, 2);
-        addRecipe(recipes, "SPRUCE_LOG", 64, 2);
-        addRecipe(recipes, "JUNGLE_LOG", 64, 2);
-        addRecipe(recipes, "ACACIA_LOG", 64, 2);
-        addRecipe(recipes, "DARK_OAK_LOG", 64, 2);
-        addRecipe(recipes, "MANGROVE_LOG", 64, 2);
-        addRecipe(recipes, "CHERRY_LOG", 64, 2);
-        addRecipe(recipes, createHouthakker2000(), 150);
-        addRecipe(recipes, "BROWN_SHULKER_BOX", 1, 30);
-        return recipes;
+    private void handleColorBlocksMenuClick(Player player, ItemStack clicked) {
+        String key = null;
+        Material type = clicked.getType();
+
+        if (type == Material.WHITE_WOOL) {
+            key = "color_wool";
+        } else if (type == Material.TERRACOTTA) {
+            key = "color_terracotta";
+        } else if (type == Material.WHITE_CONCRETE) {
+            key = "color_concrete";
+        } else if (type == Material.WHITE_STAINED_GLASS) {
+            key = "color_glass";
+        } else if (type == Material.WHITE_CARPET) {
+            key = "color_carpet";
+        } else if (type == Material.WHITE_CONCRETE_POWDER) {
+            key = "color_concrete_powder";
+        }
+
+        if (key == null) {
+            return;
+        }
+
+        ensureVillagerShopsLoaded();
+        VillagerShop shop = villagerShops.get(key);
+        if (shop != null) {
+            openVillagerShop(player, shop);
+        } else {
+            player.sendMessage("§cDeze color-categorie is niet beschikbaar.");
+        }
     }
 
-    private List<MerchantRecipe> createArmorerRecipes() {
-        List<MerchantRecipe> recipes = new ArrayList<>();
-        addRecipe(recipes, createRichArmorPiece(Material.NETHERITE_HELMET, "Rich Armor Helmet"), 60);
-        addRecipe(recipes, createRichArmorPiece(Material.NETHERITE_CHESTPLATE, "Rich Armor Chestplate"), 60);
-        addRecipe(recipes, createRichArmorPiece(Material.NETHERITE_LEGGINGS, "Rich Armor Leggings"), 60);
-        addRecipe(recipes, createRichArmorPiece(Material.NETHERITE_BOOTS, "Rich Armor Boots"), 60);
-        addRecipe(recipes, createNachtSchild(), 20);
-        addRecipe(recipes, createCustomSpawnEgg("IRON_GOLEM_SPAWN_EGG", EntityType.IRON_GOLEM, 2), 10);
-        addRecipe(recipes, "IRON_BLOCK", 16, 15);
-        addRecipe(recipes, "GOLDEN_APPLE", 16, 10);
-        addRecipe(recipes, createTurtlePotion(), 1);
-        addRecipe(recipes, "LIGHT_GRAY_SHULKER_BOX", 1, 30);
-        return recipes;
+    private ItemStack createShopItemFromConfig(Map<?, ?> entry) {
+        String type = getStringValue(entry.get("type"), "material").toLowerCase();
+
+        if ("material".equals(type)) {
+            String materialName = getStringValue(entry.get("material"), "");
+            Material material = Material.matchMaterial(materialName);
+            if (material == null || !material.isItem()) {
+                return null;
+            }
+
+            int amount = getIntValue(entry.get("amount"), 1);
+            return new ItemStack(material, Math.max(1, amount));
+        }
+
+        if (!"custom".equals(type)) {
+            return null;
+        }
+
+        String customType = getStringValue(entry.get("custom-type"), "").toLowerCase();
+        switch (customType) {
+            case "enchanted-book" -> {
+                String displayName = getStringValue(entry.get("display-name"), "Book");
+                String enchantmentName = getStringValue(entry.get("enchantment"), "");
+                Enchantment enchantment = resolveEnchantment(enchantmentName);
+                if (enchantment == null) {
+                    return null;
+                }
+                int level = getIntValue(entry.get("level"), 1);
+                return createEnchantedBook(displayName, enchantment, level);
+            }
+            case "spawn-egg" -> {
+                String preferredMaterial = getStringValue(entry.get("preferred-material"), "ZOMBIE_SPAWN_EGG");
+                String entityName = getStringValue(entry.get("entity-type"), "ZOMBIE");
+                int amount = getIntValue(entry.get("amount"), 1);
+                EntityType entityType;
+                try {
+                    entityType = EntityType.valueOf(entityName.toUpperCase());
+                } catch (IllegalArgumentException ex) {
+                    return null;
+                }
+                return createCustomSpawnEgg(preferredMaterial, entityType, amount);
+            }
+            case "turtle-potion" -> {
+                return createTurtlePotion();
+            }
+            case "legendary-sword" -> {
+                return createLegendarySword();
+            }
+            case "mace" -> {
+                return createMace();
+            }
+            case "spear" -> {
+                return createSpear();
+            }
+            case "bow" -> {
+                return createBow();
+            }
+            case "trident" -> {
+                return createTrident();
+            }
+            case "bad-omen-v" -> {
+                return createBadOmenV();
+            }
+            case "bolt-trim" -> {
+                return createBoltTrim();
+            }
+            case "zweep" -> {
+                return createZweep();
+            }
+            default -> {
+                return null;
+            }
+        }
     }
 
-    private List<MerchantRecipe> createWeaponSmithRecipes() {
-        List<MerchantRecipe> recipes = new ArrayList<>();
-        addRecipe(recipes, createLegendarySword(), 90);
-        addRecipe(recipes, createMace(), 200);
-        addRecipe(recipes, createSpear(), 90);
-        addRecipe(recipes, createBow(), 250);
-        addRecipe(recipes, createTrident(), 120);
-        addRecipe(recipes, "DIAMOND", 32, 15);
-        addRecipe(recipes, "NETHERITE_UPGRADE_SMITHING_TEMPLATE", 1, 10);
-        addRecipe(recipes, "ANVIL", 16, 30);
-        addRecipe(recipes, "TOTEM_OF_UNDYING", 1, 3);
-        addRecipe(recipes, "BLACK_SHULKER_BOX", 1, 30);
-        addRecipe(recipes, "COPPER_BLOCK", 64, 20);
-        return recipes;
+    private Enchantment resolveEnchantment(String enchantmentName) {
+        if (enchantmentName == null || enchantmentName.isBlank()) {
+            return null;
+        }
+
+        Enchantment enchantment = Enchantment.getByName(enchantmentName.toUpperCase());
+        if (enchantment != null) {
+            return enchantment;
+        }
+
+        return Enchantment.getByKey(NamespacedKey.minecraft(enchantmentName.toLowerCase()));
     }
 
-    private List<MerchantRecipe> createColorBlocksRecipes() {
-        List<MerchantRecipe> recipes = new ArrayList<>();
-        addRecipe(recipes, "WHITE_WOOL", 64, 2);
-        addRecipe(recipes, "LIGHT_GRAY_WOOL", 64, 2);
-        addRecipe(recipes, "GRAY_WOOL", 64, 2);
-        addRecipe(recipes, "BLACK_WOOL", 64, 2);
-        addRecipe(recipes, "RED_WOOL", 64, 2);
-        addRecipe(recipes, "ORANGE_WOOL", 64, 2);
-        addRecipe(recipes, "YELLOW_WOOL", 64, 2);
-        addRecipe(recipes, "LIME_WOOL", 64, 2);
-        addRecipe(recipes, "GREEN_WOOL", 64, 2);
-        addRecipe(recipes, "CYAN_WOOL", 64, 2);
-        addRecipe(recipes, "LIGHT_BLUE_WOOL", 64, 2);
-        addRecipe(recipes, "BLUE_WOOL", 64, 2);
-        addRecipe(recipes, "PURPLE_WOOL", 64, 2);
-        addRecipe(recipes, "MAGENTA_WOOL", 64, 2);
-        addRecipe(recipes, "PINK_WOOL", 64, 2);
-        addRecipe(recipes, "BROWN_WOOL", 64, 2);
-        return recipes;
+    private String getStringValue(Object rawValue, String fallback) {
+        if (rawValue == null) {
+            return fallback;
+        }
+        return String.valueOf(rawValue);
     }
 
-    private List<MerchantRecipe> createMysteryRecipes() {
-        List<MerchantRecipe> recipes = new ArrayList<>();
-        addRecipe(recipes, "EXPERIENCE_BOTTLE", 64, 4);
-        addRecipe(recipes, "SHULKER_SHELL", 2, 30);
-        addRecipe(recipes, createCustomSpawnEgg("VILLAGER_SPAWN_EGG", EntityType.VILLAGER, 6), 20);
-        addRecipe(recipes, "NETHER_STAR", 1, 30);
-        addRecipe(recipes, createBadOmenV(), 10);
-        addRecipe(recipes, "GOLDEN_APPLE", 64, 20);
-        addRecipe(recipes, "ENCHANTED_GOLDEN_APPLE", 1, 10);
-        addRecipe(recipes, "BREEZE_ROD", 64, 40);
-        addRecipe(recipes, createBoltTrim(), 4);
-        addRecipe(recipes, "NETHERITE_INGOT", 1, 10);
-        addRecipe(recipes, "RESIN_BRICK", 16, 20);
-        addRecipe(recipes, createZweep(), 50);
-        return recipes;
+    private int getIntValue(Object rawValue, int fallback) {
+        if (rawValue == null) {
+            return fallback;
+        }
+        if (rawValue instanceof Number number) {
+            return number.intValue();
+        }
+
+        try {
+            return Integer.parseInt(String.valueOf(rawValue));
+        } catch (NumberFormatException ex) {
+            return fallback;
+        }
     }
 
-    private List<MerchantRecipe> createExoticRecipes() {
-        List<MerchantRecipe> recipes = new ArrayList<>();
-        addRecipe(recipes, "SEA_LANTERN", 64, 10);
-        addRecipe(recipes, "GILDED_BLACKSTONE", 64, 10);
-        addRecipe(recipes, "OCHRE_FROGLIGHT", 64, 10);
-        addRecipe(recipes, "PEARLESCENT_FROGLIGHT", 64, 10);
-        addRecipe(recipes, "VERDANT_FROGLIGHT", 64, 10);
-        addRecipe(recipes, "SCULK_SENSOR", 1, 5);
-        addRecipe(recipes, "RED_NETHER_BRICKS", 64, 10);
-        addRecipe(recipes, "PALE_OAK_LEAVES", 64, 5);
-        addRecipe(recipes, "TURTLE_EGG", 1, 5);
-        addRecipe(recipes, "HONEY_BLOCK", 16, 5);
-        addRecipe(recipes, "SPONGE", 16, 10);
-        addRecipe(recipes, "YELLOW_SHULKER_BOX", 1, 30);
-        addRecipe(recipes, "PACKED_MUD", 64, 5);
-        addRecipe(recipes, "MUD_BRICKS", 64, 5);
-        addRecipe(recipes, "HONEYCOMB_BLOCK", 64, 10);
-        return recipes;
+    private void ensureShopConfigFiles() {
+        File shopsDir = new File(getDataFolder(), SHOPS_FOLDER);
+        if (!shopsDir.exists() && !shopsDir.mkdirs()) {
+            getLogger().warning("Kon shops map niet maken: " + shopsDir.getAbsolutePath());
+        }
+
+        for (String fileName : DEFAULT_SHOP_FILES) {
+            String resourcePath = SHOPS_FOLDER + "/" + fileName;
+            File targetFile = new File(shopsDir, fileName);
+            if (!targetFile.exists()) {
+                saveResource(resourcePath, false);
+            }
+        }
     }
 
     private void addRecipe(List<MerchantRecipe> recipes, String materialName, int amount, int coinCost) {
@@ -1257,54 +1349,6 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
             }
         }
         return egg;
-    }
-
-    private ItemStack createUltiemeHoe() {
-        ItemStack hoe = new ItemStack(Material.NETHERITE_HOE);
-        ItemMeta meta = hoe.getItemMeta();
-        meta.setDisplayName("§6Ultieme Hoe");
-        meta.addEnchant(Enchantment.EFFICIENCY, 5, true);
-        meta.addEnchant(Enchantment.UNBREAKING, 3, true);
-        meta.addEnchant(Enchantment.MENDING, 1, true);
-        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-        hoe.setItemMeta(meta);
-        return hoe;
-    }
-
-    private ItemStack createHouthakker2000() {
-        ItemStack axe = new ItemStack(Material.NETHERITE_AXE);
-        ItemMeta meta = axe.getItemMeta();
-        meta.setDisplayName("§6Houthakker 2000");
-        meta.addEnchant(Enchantment.EFFICIENCY, 5, true);
-        meta.addEnchant(Enchantment.SHARPNESS, 5, true);
-        meta.addEnchant(Enchantment.UNBREAKING, 3, true);
-        meta.addEnchant(Enchantment.MENDING, 1, true);
-        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-        axe.setItemMeta(meta);
-        return axe;
-    }
-
-    private ItemStack createRichArmorPiece(Material material, String name) {
-        ItemStack armor = new ItemStack(material);
-        ItemMeta meta = armor.getItemMeta();
-        meta.setDisplayName("§b" + name);
-        meta.addEnchant(Enchantment.PROTECTION, 4, true);
-        meta.addEnchant(Enchantment.UNBREAKING, 3, true);
-        meta.addEnchant(Enchantment.MENDING, 1, true);
-        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-        armor.setItemMeta(meta);
-        return armor;
-    }
-
-    private ItemStack createNachtSchild() {
-        ItemStack shield = new ItemStack(Material.SHIELD);
-        ItemMeta meta = shield.getItemMeta();
-        meta.setDisplayName("§9Nacht Schild");
-        meta.addEnchant(Enchantment.UNBREAKING, 3, true);
-        meta.addEnchant(Enchantment.MENDING, 1, true);
-        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-        shield.setItemMeta(meta);
-        return shield;
     }
 
     private ItemStack createTurtlePotion() {
@@ -1424,9 +1468,13 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
 
     private ItemStack createEnchantedBook(String displayName, Enchantment enchantment, int level) {
         ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
-        ItemMeta meta = book.getItemMeta();
+        ItemMeta baseMeta = book.getItemMeta();
+        if (!(baseMeta instanceof EnchantmentStorageMeta meta)) {
+            return book;
+        }
+
         meta.setDisplayName("§b" + displayName);
-        meta.addEnchant(enchantment, level, true);
+        meta.addStoredEnchant(enchantment, level, true);
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         book.setItemMeta(meta);
         return book;

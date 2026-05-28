@@ -1,0 +1,46 @@
+display-name: "Wood"
+items:
+  - type: material
+    material: PALE_OAK_SAPLING
+    amount: 64
+    coin-cost: 50
+  - type: material
+    material: CHERRY_SAPLING
+    amount: 64
+    coin-cost: 20
+  - type: material
+    material: OAK_LOG
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BIRCH_LOG
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: SPRUCE_LOG
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: JUNGLE_LOG
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: ACACIA_LOG
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: DARK_OAK_LOG
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: MANGROVE_LOG
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: CHERRY_LOG
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BROWN_SHULKER_BOX
+    amount: 1
+    coin-cost: 30

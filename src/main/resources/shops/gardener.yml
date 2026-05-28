@@ -1,0 +1,54 @@
+display-name: "Gardener"
+items:
+  - type: material
+    material: WILDFLOWERS
+    amount: 64
+    coin-cost: 1
+  - type: material
+    material: PINK_PETALS
+    amount: 64
+    coin-cost: 1
+  - type: material
+    material: CACTUS_FLOWER
+    amount: 64
+    coin-cost: 1
+  - type: material
+    material: OPEN_EYEBLOSSOM
+    amount: 16
+    coin-cost: 1
+  - type: material
+    material: CLOSED_EYEBLOSSOM
+    amount: 16
+    coin-cost: 1
+  - type: material
+    material: GLOW_BERRIES
+    amount: 64
+    coin-cost: 1
+  - type: material
+    material: GOLDEN_CARROT
+    amount: 64
+    coin-cost: 2
+  - type: custom
+    custom-type: spawn-egg
+    preferred-material: PANDA_SPAWN_EGG
+    entity-type: PANDA
+    amount: 1
+    coin-cost: 2
+  - type: custom
+    custom-type: spawn-egg
+    preferred-material: TADPOLE_BUCKET
+    entity-type: TADPOLE
+    amount: 1
+    coin-cost: 3
+  - type: material
+    material: PALE_MOSS_BLOCK
+    amount: 64
+    coin-cost: 3
+  - type: material
+    material: SEA_PICKLE
+    amount: 64
+    coin-cost: 1
+  - type: material
+    material: GREEN_SHULKER_BOX
+    amount: 1
+    coin-cost: 30

@@ -1,0 +1,54 @@
+display-name: "Librarian"
+items:
+  - type: custom
+    custom-type: enchanted-book
+    display-name: "Swift Sneak III"
+    enchantment: SWIFT_SNEAK
+    level: 3
+    coin-cost: 10
+  - type: custom
+    custom-type: enchanted-book
+    display-name: "Soul Speed III"
+    enchantment: SOUL_SPEED
+    level: 3
+    coin-cost: 10
+  - type: material
+    material: EMERALD_BLOCK
+    amount: 16
+    coin-cost: 25
+  - type: custom
+    custom-type: enchanted-book
+    display-name: "Riptide III"
+    enchantment: RIPTIDE
+    level: 3
+    coin-cost: 2
+  - type: custom
+    custom-type: enchanted-book
+    display-name: "Protection IV"
+    enchantment: PROTECTION
+    level: 4
+    coin-cost: 2
+  - type: custom
+    custom-type: enchanted-book
+    display-name: "Looting III"
+    enchantment: LOOTING
+    level: 3
+    coin-cost: 2
+  - type: custom
+    custom-type: enchanted-book
+    display-name: "Feather Falling IV"
+    enchantment: FEATHER_FALLING
+    level: 4
+    coin-cost: 2
+  - type: material
+    material: NAME_TAG
+    amount: 1
+    coin-cost: 1
+  - type: material
+    material: PAPER
+    amount: 64
+    coin-cost: 1
+  - type: material
+    material: WHITE_SHULKER_BOX
+    amount: 1
+    coin-cost: 30

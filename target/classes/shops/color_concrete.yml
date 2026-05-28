@@ -1,0 +1,66 @@
+display-name: "Color Blocks - Concrete"
+items:
+  - type: material
+    material: WHITE_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_GRAY_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GRAY_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLACK_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: RED_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: ORANGE_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: YELLOW_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIME_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GREEN_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: CYAN_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_BLUE_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLUE_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PURPLE_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: MAGENTA_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PINK_CONCRETE
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BROWN_CONCRETE
+    amount: 64
+    coin-cost: 2

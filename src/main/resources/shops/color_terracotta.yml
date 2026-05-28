@@ -1,0 +1,70 @@
+display-name: "Color Blocks - Terracotta"
+items:
+  - type: material
+    material: TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: WHITE_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_GRAY_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GRAY_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLACK_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: RED_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: ORANGE_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: YELLOW_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIME_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GREEN_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: CYAN_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_BLUE_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLUE_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PURPLE_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: MAGENTA_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PINK_TERRACOTTA
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BROWN_TERRACOTTA
+    amount: 64
+    coin-cost: 2

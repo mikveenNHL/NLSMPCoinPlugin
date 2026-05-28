@@ -1,0 +1,66 @@
+display-name: "Color Blocks - Wool"
+items:
+  - type: material
+    material: WHITE_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_GRAY_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GRAY_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLACK_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: RED_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: ORANGE_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: YELLOW_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIME_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: GREEN_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: CYAN_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: LIGHT_BLUE_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BLUE_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PURPLE_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: MAGENTA_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: PINK_WOOL
+    amount: 64
+    coin-cost: 2
+  - type: material
+    material: BROWN_WOOL
+    amount: 64
+    coin-cost: 2

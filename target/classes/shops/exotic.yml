@@ -1,0 +1,58 @@
+display-name: "Exotic Blocks"
+items:
+  - type: material
+    material: SEA_LANTERN
+    amount: 64
+    coin-cost: 10
+  - type: material
+    material: OCHRE_FROGLIGHT
+    amount: 64
+    coin-cost: 10
+  - type: material
+    material: PEARLESCENT_FROGLIGHT
+    amount: 64
+    coin-cost: 10
+  - type: material
+    material: VERDANT_FROGLIGHT
+    amount: 64
+    coin-cost: 10
+  - type: material
+    material: SCULK_SENSOR
+    amount: 1
+    coin-cost: 5
+  - type: material
+    material: RED_NETHER_BRICKS
+    amount: 64
+    coin-cost: 10
+  - type: material
+    material: PALE_OAK_LEAVES
+    amount: 64
+    coin-cost: 5
+  - type: material
+    material: TURTLE_EGG
+    amount: 1
+    coin-cost: 5
+  - type: material
+    material: HONEY_BLOCK
+    amount: 16
+    coin-cost: 5
+  - type: material
+    material: SPONGE
+    amount: 16
+    coin-cost: 10
+  - type: material
+    material: YELLOW_SHULKER_BOX
+    amount: 1
+    coin-cost: 30
+  - type: material
+    material: PACKED_MUD
+    amount: 64
+    coin-cost: 5
+  - type: material
+    material: MUD_BRICKS
+    amount: 64
+    coin-cost: 5
+  - type: material
+    material: HONEYCOMB_BLOCK
+    amount: 64
+    coin-cost: 10

@@ -1,0 +1,42 @@
+display-name: "Mystery Shop"
+items:
+  - type: material
+    material: EXPERIENCE_BOTTLE
+    amount: 64
+    coin-cost: 4
+  - type: material
+    material: SHULKER_SHELL
+    amount: 2
+    coin-cost: 30
+  - type: custom
+    custom-type: spawn-egg
+    preferred-material: VILLAGER_SPAWN_EGG
+    entity-type: VILLAGER
+    amount: 6
+    coin-cost: 20
+  - type: material
+    material: NETHER_STAR
+    amount: 1
+    coin-cost: 30
+  - type: custom
+    custom-type: bad-omen-v
+    coin-cost: 10
+  - type: material
+    material: GOLDEN_APPLE
+    amount: 64
+    coin-cost: 40
+  - type: material
+    material: BREEZE_ROD
+    amount: 64
+    coin-cost: 40
+  - type: custom
+    custom-type: bolt-trim
+    coin-cost: 4
+  - type: material
+    material: NETHERITE_INGOT
+    amount: 1
+    coin-cost: 20
+  - type: material
+    material: RESIN_BRICK
+    amount: 16
+    coin-cost: 20

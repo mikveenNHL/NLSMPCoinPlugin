@@ -1,0 +1,26 @@
+display-name: "Weapon Smith"
+items:
+  - type: material
+    material: DIAMOND
+    amount: 32
+    coin-cost: 15
+  - type: material
+    material: NETHERITE_UPGRADE_SMITHING_TEMPLATE
+    amount: 1
+    coin-cost: 10
+  - type: material
+    material: ANVIL
+    amount: 16
+    coin-cost: 30
+  - type: material
+    material: TOTEM_OF_UNDYING
+    amount: 1
+    coin-cost: 4
+  - type: material
+    material: BLACK_SHULKER_BOX
+    amount: 1
+    coin-cost: 30
+  - type: material
+    material: COPPER_BLOCK
+    amount: 64
+    coin-cost: 20
