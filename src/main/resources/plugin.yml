@@ -3,6 +3,7 @@ main: nl.nlsmp.coin.NLSMPCoinPlugin
 version: 1.0.0
 api-version: '1.20'
 depend: [Vault]
+softdepend: [PlaceholderAPI]
 commands:
   coinshop:
     description: Open de NLSMP muntwinkel
@@ -17,6 +18,11 @@ commands:
   nlsmpcoin:
     description: Beheer en bekijk NLSMP munten
     permission: nlsmpcoin.admin
+    permission-message: Geen toestemming.
+    hidden: true
+  villagershop:
+    description: Open een villager shop op basis van categorie
+    permission: nlsmpcoin.use
     permission-message: Geen toestemming.
     hidden: true
 permissions:

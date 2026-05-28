@@ -1,2 +1,5 @@
 nl\nlsmp\coin\NLSMPCoinPlugin$SaleTransaction.class
 nl\nlsmp\coin\NLSMPCoinPlugin.class
+nl\nlsmp\coin\NLSMPCoinPlaceholderExpansion.class
+nl\nlsmp\coin\NLSMPCoinPlugin$PlayerSales.class
+nl\nlsmp\coin\NLSMPCoinPlugin$VillagerShop.class
