@@ -163,6 +163,13 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
         }
     }
 
+    private void reloadPluginConfiguration() {
+        reloadConfig();
+        loadSettings();
+        ensureShopConfigFiles();
+        villagerShops = null;
+    }
+
     private boolean setupEconomy() {
         if (getServer().getPluginManager().getPlugin("Vault") == null) {
             return false;
@@ -219,7 +226,7 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
 
         if (cmd.equals("nlsmpcoin")) {
             if (args.length == 0) {
-                sender.sendMessage("Gebruik: /nlsmpcoin balance | add <speler> <aantal> | remove <speler> <aantal> | soldlist [pagina] | leaderboard [pagina]");
+                sender.sendMessage("Gebruik: /nlsmpcoin balance | add <speler> <aantal> | remove <speler> <aantal> | soldlist [pagina] | leaderboard [pagina] | reload");
                 return true;
             }
 
@@ -275,6 +282,12 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
 
             if (!sender.hasPermission("nlsmpcoin.admin")) {
                 sender.sendMessage("Geen toestemming.");
+                return true;
+            }
+
+            if (args[0].equalsIgnoreCase("reload")) {
+                reloadPluginConfiguration();
+                sender.sendMessage("§aNLSMPCoin config en shopbestanden herladen.");
                 return true;
             }
 
@@ -367,7 +380,7 @@ public final class NLSMPCoinPlugin extends JavaPlugin implements Listener, TabEx
         }
 
         if (args.length == 1) {
-            return Arrays.asList("balance", "add", "remove", "soldlist", "leaderboard");
+            return Arrays.asList("balance", "add", "remove", "soldlist", "leaderboard", "reload");
         }
 
         if (args.length == 2 && (args[0].equalsIgnoreCase("soldlist") || args[0].equalsIgnoreCase("leaderboard"))) {
